@@ -22,4 +22,4 @@ On the backend Render Web Service, choose Node, leave Root Directory blank if yo
 
 ## Backend for a static frontend
 
-Deploy the Node backend as a Render Web Service. Use `npm install` as the Build Command and `npm start` as the Start Command. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `FRONTEND_ORIGIN=https://theatives.com` in Render, then assign `api.theatives.com` to this Web Service. Use the exact browser origin with no trailing slash. The static deployment uses credentialed requests with the existing HTTP-only session cookie.
+Deploy the Node backend as a Render Web Service. Use `npm install` as the Build Command and `npm start` as the Start Command. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `FRONTEND_ORIGIN=https://theatives.com` in Render, then copy this service's HTTPS onrender.com URL to the static frontend settings. Use the exact browser origin with no trailing slash. The static deployment uses a bearer session token. Combined and Node-proxied deployments use the HTTP-only session cookie.

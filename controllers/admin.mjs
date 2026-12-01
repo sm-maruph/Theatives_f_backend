@@ -8,6 +8,7 @@ const cookieAttributes = '; Path=/admin; HttpOnly; SameSite=Strict'
   + (process.env.RENDER === 'true' ? '; Secure' : '') + '; Max-Age='
 
 function token(req) {
+  if (req.useBearerSession) return /^Bearer ([\w-]+)$/i.exec(req.headers.authorization || '')?.[1]
   return /(?:^|;\s*)theatives_admin=([\w-]+)/.exec(req.headers.cookie || '')?.[1]
 }
 
@@ -33,12 +34,13 @@ export async function login(req, res, json, readJson) {
   sessions.delete(token(req))
   const id = randomBytes(32).toString('base64url')
   sessions.set(id, {owner: account.id, expires: now + duration * 1000})
+  if (req.useBearerSession) return json(res, 200, {signedIn: true, token: id})
   res.setHeader('Set-Cookie', 'theatives_admin=' + id + cookieAttributes + duration)
   return json(res, 200, {signedIn: true})
 }
 
 export function logout(req, res, json) {
   sessions.delete(token(req))
-  res.setHeader('Set-Cookie', 'theatives_admin=' + cookieAttributes + '0')
+  if (!req.useBearerSession) res.setHeader('Set-Cookie', 'theatives_admin=' + cookieAttributes + '0')
   return json(res, 200, {signedIn: false})
 }

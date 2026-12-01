@@ -30,11 +30,11 @@ const server = createServer((req, res) => {
   }
   if (fromFrontend) {
     res.setHeader('Access-Control-Allow-Origin', frontendOrigin)
-    res.setHeader('Access-Control-Allow-Credentials', 'true')
+    req.useBearerSession = true
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
         'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       })
       return res.end()
     }
