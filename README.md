@@ -15,3 +15,7 @@ The database stores salted scrypt password hashes and one revisioned finance boo
 ## Run the API by itself
 
 Use Node.js 22 or newer. From `backend`, run `npm start` or `npm run dev` for watch mode. The API listens on `127.0.0.1:5174` by default. To run both the frontend and API together, use the workspace root's `npm run dev` command instead.
+
+## Deploy the backend separately on Render
+
+On the backend Render Web Service, choose Node, leave Root Directory blank if your repository starts at this folder, use `npm install` for Build Command and `npm start` for Start Command. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and a random `BACKEND_PROXY_KEY` as Render environment variables. Give the frontend the same proxy key and set its `BACKEND_URL` to this service's HTTPS URL. The backend serves JSON only.

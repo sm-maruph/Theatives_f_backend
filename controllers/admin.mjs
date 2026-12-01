@@ -4,7 +4,8 @@ import { findAdmin } from '../models/admin.mjs'
 
 const duration = 8 * 60 * 60
 const sessions = new Map()
-const cookieAttributes = '; Path=/admin; HttpOnly; SameSite=Strict; Max-Age='
+const cookieAttributes = '; Path=/admin; HttpOnly; SameSite=Strict'
+  + (process.env.RENDER === 'true' ? '; Secure' : '') + '; Max-Age='
 
 function token(req) {
   return /(?:^|;\s*)theatives_admin=([\w-]+)/.exec(req.headers.cookie || '')?.[1]
