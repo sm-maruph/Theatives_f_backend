@@ -4,7 +4,16 @@ import { route } from './routes/api.mjs'
 
 const publicService = process.env.RENDER === 'true' && !process.send
 const proxyKey = process.env.BACKEND_PROXY_KEY
-if (publicService && !proxyKey) throw new Error('Set BACKEND_PROXY_KEY on the backend service.')
+const frontendOrigin = !process.send && process.env.FRONTEND_ORIGIN
+if (frontendOrigin) {
+  const url = new URL(frontendOrigin)
+  if (url.origin !== frontendOrigin || !['http:', 'https:'].includes(url.protocol) || (publicService && url.protocol !== 'https:')) {
+    throw new Error('Set FRONTEND_ORIGIN to your frontend origin without a path or trailing slash.')
+  }
+}
+if (publicService && !proxyKey && !frontendOrigin) {
+  throw new Error('Set FRONTEND_ORIGIN for a static frontend or BACKEND_PROXY_KEY for a Node frontend.')
+}
 
 const port = Number(publicService ? process.env.PORT || 10000 : process.env.API_PORT || 5174)
 const host = publicService ? '0.0.0.0' : '127.0.0.1'
@@ -12,9 +21,23 @@ const digest = value => createHash('sha256').update(value).digest()
 const expected = !process.send && proxyKey && digest(proxyKey)
 
 const server = createServer((req, res) => {
-  if (expected && !timingSafeEqual(expected, digest(req.headers['x-backend-proxy-key'] || ''))) {
+  const fromProxy = expected && timingSafeEqual(expected, digest(req.headers['x-backend-proxy-key'] || ''))
+  const fromFrontend = frontendOrigin && req.headers.origin === frontendOrigin
+  if (frontendOrigin) res.setHeader('Vary', 'Origin')
+  if ((expected || frontendOrigin) && !fromProxy && !fromFrontend) {
     res.writeHead(403, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'})
     return res.end(JSON.stringify({error: 'Forbidden'}))
+  }
+  if (fromFrontend) {
+    res.setHeader('Access-Control-Allow-Origin', frontendOrigin)
+    res.setHeader('Access-Control-Allow-Credentials', 'true')
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+      })
+      return res.end()
+    }
   }
   return route(req, res)
 })

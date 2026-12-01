@@ -19,3 +19,7 @@ Use Node.js 22 or newer. From `backend`, run `npm start` or `npm run dev` for wa
 ## Deploy the backend separately on Render
 
 On the backend Render Web Service, choose Node, leave Root Directory blank if your repository starts at this folder, use `npm install` for Build Command and `npm start` for Start Command. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and a random `BACKEND_PROXY_KEY` as Render environment variables. Give the frontend the same proxy key and set its `BACKEND_URL` to this service's HTTPS URL. The backend serves JSON only.
+
+## Backend for a static frontend
+
+Deploy the Node backend as a Render Web Service. Use `npm install` as the Build Command and `npm start` as the Start Command. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `FRONTEND_ORIGIN=https://theatives.com` in Render, then assign `api.theatives.com` to this Web Service. Use the exact browser origin with no trailing slash. The static deployment uses credentialed requests with the existing HTTP-only session cookie.
